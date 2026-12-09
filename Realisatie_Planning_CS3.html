@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realisatieplanning CS3 — Nedap N.V. (Flavor B) | Amir Yimer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+
+      --status-done-bg: #dcfce7;
+      --status-done-text: #166534;
+      --status-done-border: #86efac;
+
+      --status-progress-bg: #dbeafe;
+      --status-progress-text: #1e40af;
+      --status-progress-border: #93c5fd;
+
+      --status-planned-bg: #f1f5f9;
+      --status-planned-text: #334155;
+      --status-planned-border: #cbd5e1;
+
+      --status-blocked-bg: #fee2e2;
+      --status-blocked-text: #991b1b;
+      --status-blocked-border: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .pill-neutral {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .meta-line {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .meta-line a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .meta-line a:hover {
+      text-decoration: underline;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .print-section-title {
+      display: none;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-select {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .block-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+    }
+
+    .block-period {
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .task-list {
+      padding-left: 16px;
+      margin: 0;
+    }
+
+    .task-list li {
+      margin-bottom: 3px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .editable-note {
+      margin-top: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #fafafa;
+      border: 1px dashed var(--border-strong);
+      border-radius: 5px;
+      min-height: 24px;
+    }
+
+    .editable-note:focus,
+    [contenteditable="true"]:focus {
+      outline: 2px solid #93c5fd;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    /* Status Dropdown */
+    .status-select {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    .status-Afgerond {
+      background: var(--status-done-bg);
+      color: var(--status-done-text);
+      border-color: var(--status-done-border);
+    }
+
+    .status-Bezig {
+      background: var(--status-progress-bg);
+      color: var(--status-progress-text);
+      border-color: var(--status-progress-border);
+    }
+
+    .status-Gepland {
+      background: var(--status-planned-bg);
+      color: var(--status-planned-text);
+      border-color: var(--status-planned-border);
+    }
+
+    .status-Geblokkeerd {
+      background: var(--status-blocked-bg);
+      color: var(--status-blocked-text);
+      border-color: var(--status-blocked-border);
+    }
+
+    /* Kanban */
+    .kanban-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kanban-progress-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .kanban-col {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kanban-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .kanban-col-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .kanban-count {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    .kanban-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kanban-card.checked {
+      border-left-color: #16a34a;
+      background: #f8fffb;
+    }
+
+    .kanban-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .kanban-card-top input[type="checkbox"] {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .kanban-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .kanban-card.checked .kanban-card-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .kanban-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      padding-left: 23px;
+    }
+
+    .kanban-tag {
+      display: inline-block;
+      margin-top: 6px;
+      margin-left: 23px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .add-task-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .add-task-input {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    /* Scope Grid */
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .scope-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .scope-box h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scope-in h3 {
+      color: #166534;
+    }
+
+    .scope-out h3 {
+      color: #991b1b;
+    }
+
+    .scope-list {
+      padding-left: 18px;
+    }
+
+    .scope-list li {
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .feedback-cell {
+      min-width: 180px;
+      background: #fcfcfd;
+    }
+
+    .save-indicator {
+      font-size: 12px;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .kanban-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .scope-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid,
+      .kanban-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* A4 Print Styling */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 11px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .no-print,
+      .tabs-bar,
+      .header-actions,
+      .filter-group,
+      .add-task-row {
+        display: none !important;
+      }
+
+      .header {
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        border: 1px solid #cbd5e1;
+      }
+
+      .header h1 {
+        font-size: 17px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .kpi-card {
+        padding: 10px 12px;
+      }
+
+      .kpi-value {
+        font-size: 15px;
+      }
+
+      /* Toon alle 3 tabs netjes onder elkaar in de PDF */
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 18px;
+      }
+
+      .print-section-title {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1d4ed8;
+        border-bottom: 2px solid #1d4ed8;
+        padding-bottom: 4px;
+        margin: 16px 0 10px;
+        page-break-after: avoid;
+      }
+
+      .card,
+      .scope-box,
+      .kanban-col {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th,
+      td {
+        padding: 7px 8px;
+      }
+
+      tr,
+      .kanban-card,
+      .scope-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .status-select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+
+      .editable-note {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+      }
+
+      .kanban-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .scope-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="badge-row">
+          <span class="pill">Fontys HBO-ICT • Case Study 3 (MA-NCA)</span>
+          <span class="pill">Flavor B: 3-laags HR Portaal op K3s + CI/CD</span>
+          <span class="pill pill-neutral">Portflow: LU5 Actieve Planning & LU6 Feedback/Regie</span>
+        </div>
+        <h1>Realisatieplanning & Bewijslast — Nedap N.V.</h1>
+        <div class="meta-line">
+          <span><strong>Student:</strong> Amir Yimer</span>
+          <span><strong>Referentiebedrijf:</strong> Nedap N.V. (~850 FTE, Groenlo & Berlijn)</span>
+          <span><strong>Persona's:</strong> Lars (Software Engineer), Sophie (HR Medewerker), Daan (Leaver)</span>
+          <span><strong>Repo:</strong> <a href="https://github.com/yimer210-art/casestudy1-Innovatech-Solutions" target="_blank" rel="noopener noreferrer">github.com/yimer210-art/casestudy1-Innovatech-Solutions</a></span>
+        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Exporteer als A4-PDF</button>
+        <button type="button" class="btn" onclick="resetAllData()">Reset naar standaard</button>
+      </div>
+    </header>
+
+    <!-- KPI Samenvatting -->
+    <section class="kpi-grid" aria-label="Voortgangsoverzicht">
+      <div class="kpi-card">
+        <div class="kpi-label">Totale Voortgang (Kanban)</div>
+        <div class="kpi-value" id="kpi-percent">0%</div>
+        <div class="kpi-sub" id="kpi-tasks-sub">0 van 0 taken afgevinkt</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpi-progress-fill"></div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">As-Built Basis (Gereed)</div>
+        <div class="kpi-value" id="kpi-asbuilt">3 / 3</div>
+        <div class="kpi-sub">Fase 1, WireGuard hybride & 4-VPC Terraform</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bouwblokken Afgerond</div>
+        <div class="kpi-value" id="kpi-blocks">3 / 11</div>
+        <div class="kpi-sub">As-Built + Week 1 & Week 2 realisatie</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FinOps & Kostenbeheer</div>
+        <div class="kpi-value">< $200/mnd</div>
+        <div class="kpi-sub">$0 buiten testmomenten (<code>terraform destroy</code> / <code>vagrant halt</code>)</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs-bar no-print" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-plan" onclick="switchTab('tab-plan', this)">1. 2-Weken Bouwplan</button>
+      <button type="button" class="tab-btn" data-tab="tab-kanban" onclick="switchTab('tab-kanban', this)">2. Realisatie Kanban-bord</button>
+      <button type="button" class="tab-btn" data-tab="tab-scope" onclick="switchTab('tab-scope', this)">3. Scope, Risico's & Docentfeedback (LU5/LU6)</button>
+    </nav>
+
+    <!-- TAB 1: 2-WEKEN BOUWPLAN -->
+    <section id="tab-plan" class="tab-panel active">
+      <h2 class="print-section-title">1. 2-Weken Bouwplan (Overzichtstabel)</h2>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Overzichtstabel Realisatie & As-Built</div>
+            <span class="save-indicator" id="save-status-plan">Wijzigingen worden automatisch lokaal opgeslagen</span>
+          </div>
+          <div class="filter-group no-print">
+            <label for="phase-filter" style="font-size:12px;font-weight:600;color:var(--text-muted);">Fase:</label>
+            <select id="phase-filter" class="filter-select" onchange="renderPlanTable()">
+              <option value="ALL">Alle fases</option>
+              <option value="As-Built">Klaar (As-Built)</option>
+              <option value="Week 1">Week 1 (Infra, K3s & Identity)</option>
+              <option value="Week 2">Week 2 (Ansible, Security, CI/CD & Testen)</option>
+            </select>
+            <label for="status-filter" style="font-size:12px;font-weight:600;color:var(--text-muted);">Status:</label>
+            <select id="status-filter" class="filter-select" onchange="renderPlanTable()">
+              <option value="ALL">Alle statussen</option>
+              <option value="Afgerond">Afgerond</option>
+              <option value="Bezig">Bezig</option>
+              <option value="Gepland">Gepland</option>
+              <option value="Geblokkeerd">Geblokkeerd</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:16%;">Bouwblok & Periode</th>
+                <th style="width:15%;">Afhankelijkheden</th>
+                <th style="width:37%;">Concrete taken & technische uitwerking</th>
+                <th style="width:20%;">Oplevering (Deliverable)</th>
+                <th style="width:12%;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="plan-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KANBAN -->
+    <section id="tab-kanban" class="tab-panel">
+      <h2 class="print-section-title">2. Realisatie Kanban-bord</h2>
+      <div class="kanban-top">
+        <div class="kanban-progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+            <span>Voortgang realisatietaken</span>
+            <span id="kanban-progress-text">0 / 0 afgerond (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="kanban-progress-fill"></div>
+          </div>
+        </div>
+        <div class="no-print" style="font-size:12px;color:var(--text-muted);">
+          Vink taken af om voortgang direct bij te werken voor LU5.
+        </div>
+      </div>
+
+      <div class="kanban-grid" id="kanban-board"></div>
+    </section>
+
+    <!-- TAB 3: SCOPE, RISICO'S & DOCENTFEEDBACK -->
+    <section id="tab-scope" class="tab-panel">
+      <h2 class="print-section-title">3. Scope-bewaking, Risico's & Docentfeedback (LU5/LU6)</h2>
+
+      <div class="scope-grid">
+        <div class="scope-box scope-in">
+          <h3>Wel in scope (Realisatie Flavor B)</h3>
+          <ul class="scope-list">
+            <li><strong>4-VPC AWS-netwerk:</strong> <code>vpc-web</code>, <code>vpc-data</code> (Multi-AZ RDS), <code>vpc-hub</code> (WireGuard) en <code>vpc-security</code> gekoppeld via <code>transit-gateway</code> en interne DNS (<code>nedap.internal</code>).</li>
+            <li><strong>Hybride werkplekkoppeling:</strong> 2 lokale VirtualBox/Vagrant Ubuntu 22.04 VM's (<code>cs3-workstation-dev-01</code> op <code>192.168.56.10</code> / <code>10.99.0.2</code> en <code>cs3-workstation-hr-01</code> op <code>192.168.56.20</code> / <code>10.99.0.3</code>) via WireGuard (<code>UDP:51820</code>) naar AWS Hub VPC (<code>10.2.1.10</code> / <code>10.99.0.1</code>).</li>
+            <li><strong>K3s & 3-laags HR Self-Service Portaal:</strong> 1 Master (<code>t3.small</code>), 2 Workers (<code>t3.medium</code>) over AZ A & B + ALB/Traefik, 2x Frontend (Nginx), 2x Backend API (Python <code>:5000</code>), Multi-AZ RDS PostgreSQL en K8s NetworkPolicies (<code>Frontend -> API :5000 -> RDS :5432</code>).</li>
+            <li><strong>Identity & JML-automatisering:</strong> Keycloak IdP op K3s (2 replica's, OIDC, RBAC voor Software Engineer Lars vs HR Medewerker Sophie, verplichte 2FA/TOTP) + Python JML-scripts (<code>Joiner</code>, <code>Mover</code>, <code><15m Leaver</code> voor Daan).</li>
+            <li><strong>Ansible, Spoke 3 & CI/CD:</strong> Ansible-rollen via WireGuard, Spoke 3 (<code>Grafana Loki :3100</code> met 30 dagen AVG-retentie, <code>Prometheus :9090</code>, <code>Grafana :3000</code>, <code>Shuffle SOAR :3001</code>) en GitHub Actions CI/CD (Pytest/lint, ECR, Terraform, K3s deploy).</li>
+            <li><strong>Fase 4-acceptatietests:</strong> K3s worker-failover, RDS Multi-AZ failover, JML <code><15m</code> en Zero Trust werkplek <code>-X-></code> RDS vastleggen als bewijslast.</li>
+          </ul>
+        </div>
+
+        <div class="scope-box scope-out">
+          <h3>Bewust NIET in scope (met onderbouwing)</h3>
+          <ul class="scope-list">
+            <li><strong>Géén Amazon EKS:</strong> Managed Kubernetes veroorzaakt te hoge vaste maandlasten voor het FinOps-budget (<code>< $200/mnd</code>). Zelfbeheerde K3s op <code>t3.small</code>/<code>t3.medium</code> biedt dezelfde Kubernetes-functionaliteit tegen lagere kosten.</li>
+            <li><strong>Géén VDI of Amazon WorkSpaces:</strong> Volledige cloud-VDI verhoogt de complexiteit en kosten onnodig. De twee werkplekken van Lars en Sophie zijn opgelost met lokale Vagrant/VirtualBox Ubuntu 22.04 VM's over WireGuard.</li>
+            <li><strong>Géén EduCloud GNS3-koppeling:</strong> I.v.m. gepland EduCloud-onderhoud in de vakantie is gekozen voor een lokale VirtualBox/Vagrant-opstelling met WireGuard naar AWS zodat de voortgang niet stilvalt.</li>
+            <li><strong>Géén losse externe poortscan op dit moment:</strong> De focus ligt op het aantoonbaar afschermen van Spoke 3-beheerinterfaces (alleen intern/WireGuard/SSH), K8s NetworkPolicies en de vastgelegde Fase 4-testmatrix.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Risicologboek -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Risicologboek & Beheersmaatregelen</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Risico</th>
+                <th style="width:12%;">Impact</th>
+                <th style="width:48%;">Genomen maatregel</th>
+                <th style="width:16%;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>EduCloud-sluiting / onderhoud in de vakantie</strong></td>
+                <td>Hoog</td>
+                <td>Hybride koppeling buiten AWS gebouwd met 2 lokale VirtualBox/Vagrant Ubuntu 22.04 VM's (<code>192.168.56.10</code> & <code>.20</code>) en WireGuard VPN (<code>UDP:51820</code>) naar AWS Hub VPC (<code>10.2.1.10</code>). Ping en SSH succesvol getest.</td>
+                <td><span class="pill" style="background:var(--status-done-bg);color:var(--status-done-text);border-color:var(--status-done-border);">Opgevangen</span></td>
+              </tr>
+              <tr>
+                <td><strong>AWS-kosten boven FinOps-budget (< $200/mnd)</strong></td>
+                <td>Hoog</td>
+                <td>Alle infrastructuur is vastgelegd in Terraform. Buiten actieve testmomenten draai ik direct <code>terraform destroy</code> en <code>vagrant halt</code> zodat de kosten op <code>$0</code> blijven.</td>
+                <td><span class="pill" style="background:var(--status-done-bg);color:var(--status-done-text);border-color:var(--status-done-border);">Actief beheerst</span></td>
+              </tr>
+              <tr>
+                <td><strong>Afwijking tussen Fase 1-ontwerp en realisatie</strong></td>
+                <td>Middel</td>
+                <td>Na uitrol van <code>modules/k3s</code> en Spoke 3 de 5 losse draw.io-eilanden (Analyse, Gap-analyse, Technische keuzes, High Level Design) direct bijwerken naar As-Built.</td>
+                <td><span class="pill" style="background:var(--status-progress-bg);color:var(--status-progress-text);border-color:var(--status-progress-border);">In bewaking</span></td>
+              </tr>
+              <tr>
+                <td><strong>Ongewenste toegang tot beheer- en monitoringpoorten</strong></td>
+                <td>Hoog</td>
+                <td>Spoke 3-interfaces (<code>Grafana :3000</code>, <code>Prometheus :9090</code>, <code>Loki :3100</code>, <code>Shuffle SOAR :3001</code>) via Security Groups strikt afschermen (alleen intern/WireGuard/SSH) en brute-force mitigatie testen.</td>
+                <td><span class="pill" style="background:var(--status-planned-bg);color:var(--status-planned-text);border-color:var(--status-planned-border);">Gepland Week 2</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Feedbacklogboek LU5/LU6 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Docentfeedback & Regielogboek (LU5 / LU6)</div>
+            <span style="font-size:12px;color:var(--text-muted);">Klik in een cel om vragen, feedback of vervolgacties aan te passen.</span>
+          </div>
+          <button type="button" class="btn btn-small no-print" onclick="addFeedbackRow()">+ Feedbackmoment toevoegen</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:15%;">Datum / Moment</th>
+                <th style="width:28%;">Onderwerp & Vraag aan docent</th>
+                <th style="width:28%;">Ontvangen feedback</th>
+                <th style="width:29%;">Mijn actie & bijsturing (LU5/LU6)</th>
+              </tr>
+            </thead>
+            <tbody id="feedback-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cs3_nedap_realisatie_planning_v1";
+
+    const DEFAULT_DATA = {
+      planRows: [
+        {
+          id: "AB-01",
+          phase: "As-Built",
+          period: "Klaar (As-Built)",
+          dependencies: "Casusselectie Nedap N.V. & Flavor B",
+          tasks: [
+            "Fase 1 documentatie afgerond (Analyse, Gap-analyse, Technische keuzes, High Level Design).",
+            "5 losse draw.io-eilanden uitgewerkt voor de architectuur en netwerksegmentatie."
+          ],
+          deliverable: "Fase 1 opleverdocumenten & 5 draw.io-diagrammen",
+          status: "Afgerond",
+          note: "Basis staat; draw.io-eilanden worden na Week 2 gelijkgetrokken met As-Built."
+        },
+        {
+          id: "AB-02",
+          phase: "As-Built",
+          period: "Klaar (As-Built)",
+          dependencies: "Laptop VirtualBox/Vagrant & AWS Hub VPC",
+          tasks: [
+            "Hybride koppeling buiten AWS opgelost i.v.m. gepland EduCloud-onderhoud in de vakantie.",
+            "2 Ubuntu 22.04 VM's opgezet: <code>cs3-workstation-dev-01</code> (<code>192.168.56.10</code> / <code>wg0: 10.99.0.2</code>) en <code>cs3-workstation-hr-01</code> (<code>192.168.56.20</code> / <code>wg0: 10.99.0.3</code>).",
+            "WireGuard VPN (<code>UDP:51820</code>) gekoppeld aan AWS Hub VPC (<code>10.2.1.10</code> / <code>wg0: 10.99.0.1</code>); ping + SSH getest."
+          ],
+          deliverable: "Werkende WireGuard-tunnel + ping/SSH-testbewijs",
+          status: "Afgerond",
+          note: "Vervangt EduCloud GNS3 zodat tijdens de vakantie doorgewerkt kan worden."
+        },
+        {
+          id: "AB-03",
+          phase: "As-Built",
+          period: "Klaar (As-Built)",
+          dependencies: "AWS-account & Terraform CLI",
+          tasks: [
+            "4-VPC Terraform-basis gevalideerd in <code>terraform/</code>: <code>vpc-web</code>, <code>vpc-data</code> (Multi-AZ RDS), <code>vpc-hub</code> (WireGuard) en <code>vpc-security</code>.",
+            "<code>transit-gateway</code> voor 4 VPC's en interne <code>dns</code> op <code>nedap.internal</code> ingericht.",
+            "FinOps-werkwijze ingeregeld: buiten testmomenten <code>terraform destroy</code> en <code>vagrant halt</code> ($0)."
+          ],
+          deliverable: "Gevalideerde Terraform-code in terraform/ (< $200/mnd)",
+          status: "Afgerond",
+          note: "Staat klaar voor directe uitrol in Week 1."
+        },
+        {
+          id: "W1-01",
+          phase: "Week 1",
+          period: "Week 1 • Dag 1–2",
+          dependencies: "AB-03 (4-VPC Terraform-basis)",
+          tasks: [
+            "<code>terraform apply</code> uitvoeren voor de 4-VPC basis.",
+            "Nieuwe module <code>modules/k3s</code> bouwen en uitrollen: 1 Master (<code>t3.small</code>) + 2 Workers (<code>t3.medium</code>) verdeeld over AZ A & B + ALB/Traefik."
+          ],
+          deliverable: "Draaiend K3s-cluster over 2 AZ's met ALB/Traefik",
+          status: "Bezig",
+          note: "Let op: na testen direct destroyen i.v.m. FinOps-budget."
+        },
+        {
+          id: "W1-02",
+          phase: "Week 1",
+          period: "Week 1 • Dag 2–3",
+          dependencies: "W1-01 (vpc-data & K3s)",
+          tasks: [
+            "Multi-AZ RDS PostgreSQL uitrollen en koppelen in <code>vpc-data</code>.",
+            "HR-tabel aanmaken met velden: <code>ID</code>, <code>Naam</code>, <code>E-mail</code>, <code>Afdeling</code>, <code>Status</code>, <code>Rol</code>.",
+            "Aparte database/schema inrichten voor Keycloak IdP."
+          ],
+          deliverable: "Multi-AZ RDS PostgreSQL met HR-tabel en Keycloak DB",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W1-03",
+          phase: "Week 1",
+          period: "Week 1 • Dag 3–4",
+          dependencies: "W1-01 & W1-02",
+          tasks: [
+            "Keycloak IdP uitrollen op K3s (2 replica's voor hoge beschikbaarheid).",
+            "OIDC-koppeling en RBAC configureren voor <strong>Software Engineer (Lars)</strong> vs <strong>HR Medewerker (Sophie)</strong>.",
+            "Verplichte 2FA/TOTP afdwingen op gebruikersaccounts."
+          ],
+          deliverable: "Keycloak op K3s (2 replica's) met OIDC, RBAC en verplichte 2FA/TOTP",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W1-04",
+          phase: "Week 1",
+          period: "Week 1 • Dag 4–5",
+          dependencies: "W1-02 & W1-03",
+          tasks: [
+            "3-laags HR Self-Service Portaal uitrollen: 2x Frontend (Nginx) en 2x Backend API (Python <code>:5000</code>).",
+            "K8s NetworkPolicies toepassen: <code>Frontend -> API :5000 -> RDS :5432</code>.",
+            "Python JML-scripts bouwen en testen voor <code>Joiner</code>, <code>Mover</code> en <code><15m Leaver</code> (scenario Daan)."
+          ],
+          deliverable: "Werkend 3-laags HR Portaal, NetworkPolicies & Python JML-scripts",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W2-01",
+          phase: "Week 2",
+          period: "Week 2 • Dag 1–2",
+          dependencies: "AB-02 (WireGuard tunnel)",
+          tasks: [
+            "Ansible-rollen uitrollen via WireGuard op <code>cs3-workstation-dev-01</code>: Docker CLI, Git, VS Code, UFW en Promtail.",
+            "Ansible-rollen uitrollen via WireGuard op <code>cs3-workstation-hr-01</code>: zonder dev-tools, wel UFW en Promtail."
+          ],
+          deliverable: "Idempotente Ansible-playbooks voor Dev- en HR-werkplek",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W2-02",
+          phase: "Week 2",
+          period: "Week 2 • Dag 2–3",
+          dependencies: "W1-01 & W2-01 (Promtail)",
+          tasks: [
+            "Spoke 3 uitrollen: <code>Grafana Loki :3100</code> (met 30 dagen AVG-retentie), <code>Prometheus :9090</code>, <code>Grafana :3000</code> en <code>Shuffle SOAR :3001</code>.",
+            "Aantonen dat beheerinterfaces niet publiek openstaan (alleen intern/WireGuard/SSH).",
+            "Brute-force mitigatie testen en vastleggen."
+          ],
+          deliverable: "Spoke 3 monitoring/SOAR + bewijs van interne afscherming & brute-force mitigatie",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W2-03",
+          phase: "Week 2",
+          period: "Week 2 • Dag 3–4",
+          dependencies: "W1-04 (HR Portaal & Terraform)",
+          tasks: [
+            "GitHub Actions CI/CD-pipeline bouwen en testen.",
+            "Stappen: Pytest + lint, Docker build/push naar ECR, Terraform validate/plan/apply + K3s deploy."
+          ],
+          deliverable: "Groene GitHub Actions CI/CD-run naar ECR en K3s",
+          status: "Gepland",
+          note: ""
+        },
+        {
+          id: "W2-04",
+          phase: "Week 2",
+          period: "Week 2 • Dag 4–5",
+          dependencies: "W1-01 t/m W2-03",
+          tasks: [
+            "Alle Fase 4-tests uitvoeren en vastleggen: K3s worker-failover, RDS Multi-AZ failover, JML <code><15m</code> (Daan) en Zero Trust werkplek <code>-X-></code> RDS.",
+            "Gericht docentfeedback ophalen en verwerken voor Portflow (LU5/LU6)."
+          ],
+          deliverable: "Compleet Fase 4-testrapport, bijgewerkte diagrammen & Portflow-bewijs",
+          status: "Gepland",
+          note: ""
+        }
+      ],
+      kanbanColumns: [
+        {
+          id: "col-done",
+          title: "Klaar (As-Built)",
+          cards: [
+            {
+              id: "k-1",
+              title: "Fase 1 documentatie & 5 draw.io-eilanden",
+              desc: "Analyse, Gap-analyse, Technische keuzes en High Level Design uitgewerkt.",
+              tag: "Architectuur",
+              done: true
+            },
+            {
+              id: "k-2",
+              title: "Hybride werkplekken + WireGuard VPN",
+              desc: "cs3-workstation-dev-01 (192.168.56.10 / 10.99.0.2) & cs3-workstation-hr-01 (192.168.56.20 / 10.99.0.3) via UDP:51820 naar AWS Hub (10.2.1.10 / 10.99.0.1), ping + SSH getest.",
+              tag: "VPN & Werkplek",
+              done: true
+            },
+            {
+              id: "k-3",
+              title: "4-VPC Terraform-basis + FinOps-routine",
+              desc: "vpc-web, vpc-data, vpc-hub, vpc-security, transit-gateway en dns (nedap.internal) gevalideerd in terraform/.",
+              tag: "Terraform",
+              done: true
+            }
+          ]
+        },
+        {
+          id: "col-w1",
+          title: "Week 1: Infra, K3s & Identity",
+          cards: [
+            {
+              id: "k-4",
+              title: "terraform apply + modules/k3s",
+              desc: "4-VPC uitrollen + K3s (1 Master t3.small, 2 Workers t3.medium over AZ A & B + ALB/Traefik).",
+              tag: "AWS & K3s",
+              done: false
+            },
+            {
+              id: "k-5",
+              title: "Multi-AZ RDS PostgreSQL koppelen",
+              desc: "HR-tabel (ID, Naam, E-mail, Afdeling, Status, Rol) + Keycloak database aanmaken.",
+              tag: "Database",
+              done: false
+            },
+            {
+              id: "k-6",
+              title: "Keycloak IdP op K3s (2 replica's)",
+              desc: "OIDC, RBAC voor Lars (Software Engineer) vs Sophie (HR Medewerker) + verplichte 2FA/TOTP.",
+              tag: "Identity",
+              done: false
+            },
+            {
+              id: "k-7",
+              title: "3-laags HR Portaal + NetworkPolicies + JML",
+              desc: "2x Nginx, 2x Python API (:5000), Frontend -> API :5000 -> RDS :5432 en Python JML (Joiner, Mover, <15m Leaver).",
+              tag: "App & JML",
+              done: false
+            }
+          ]
+        },
+        {
+          id: "col-w2",
+          title: "Week 2: Ansible, Security, CI/CD & Testen",
+          cards: [
+            {
+              id: "k-8",
+              title: "Ansible-rollen via WireGuard uitrollen",
+              desc: "Dev-01 (Docker CLI, Git, VS Code, UFW, Promtail) en HR-01 (zonder dev-tools, UFW, Promtail).",
+              tag: "Ansible",
+              done: false
+            },
+            {
+              id: "k-9",
+              title: "Spoke 3 Observability & SOAR uitrollen",
+              desc: "Loki :3100 (30d AVG-retentie), Prometheus :9090, Grafana :3000, Shuffle SOAR :3001 + poorten intern afschermen & brute-force test.",
+              tag: "Security & Ops",
+              done: false
+            },
+            {
+              id: "k-10",
+              title: "GitHub Actions CI/CD-pipeline",
+              desc: "Pytest + lint, Docker build/push naar ECR, Terraform validate/plan/apply + K3s deploy.",
+              tag: "CI/CD",
+              done: false
+            },
+            {
+              id: "k-11",
+              title: "Alle Fase 4-tests uitvoeren en vastleggen",
+              desc: "K3s worker-failover, RDS Multi-AZ failover, JML <15m (Daan) en Zero Trust werkplek -X-> RDS.",
+              tag: "Testbewijs",
+              done: false
+            }
+          ]
+        },
+        {
+          id: "col-demo",
+          title: "Afronding & Demo",
+          cards: [
+            {
+              id: "k-12",
+              title: "Gericht docentfeedback ophalen (LU5/LU6)",
+              desc: "Keuzes en testresultaten bespreken met docent en verwerken in het feedbacklogboek.",
+              tag: "LU6 Regie",
+              done: false
+            },
+            {
+              id: "k-13",
+              title: "5 draw.io-eilanden gelijktrekken met As-Built",
+              desc: "Controleren of HLD en gerealiseerde K3s/Spoke 3-opstelling 1-op-1 overeenkomen.",
+              tag: "Documentatie",
+              done: false
+            },
+            {
+              id: "k-14",
+              title: "A4-PDF exporteren & opleveren in Portflow",
+              desc: "Planning, Kanban-voortgang, scope-afbakening en feedbacklogboek uploaden in Portflow.",
+              tag: "Portflow",
+              done: false
+            }
+          ]
+        }
+      ],
+      feedbackRows: [
+        {
+          date: "Voorbereiding Week 1",
+          question: "EduCloud heeft gepland onderhoud in de vakantie. Is een hybride koppeling met 2 lokale VirtualBox/Vagrant Ubuntu 22.04 VM's via WireGuard (UDP:51820) naar AWS Hub VPC een geldig alternatief?",
+          feedback: "Afgestemd op architectureisen: zolang netwerksegmentatie, UFW en end-to-end verbinding aantoonbaar getest zijn, voldoet dit voor de hybride koppeling.",
+          action: "WireGuard-tunnel (10.99.0.1 <-> 10.99.0.2 / 10.99.0.3) opgezet, ping + SSH getest en vastgelegd als As-Built blok AB-02."
+        },
+        {
+          date: "Voorbereiding Week 1",
+          question: "Past de keuze voor K3s op EC2 (1 master t3.small + 2 workers t3.medium) i.p.v. Amazon EKS binnen de eisen van Flavor B en het FinOps-budget (< $200/mnd)?",
+          feedback: "Ja, mits Multi-AZ spreiding, ALB/Traefik-ingress en K8s NetworkPolicies aantoonbaar werken en kosten beheerst worden.",
+          action: "modules/k3s ontworpen over AZ A & B en vaste routine ingevoerd met terraform destroy en vagrant halt buiten testmomenten."
+        },
+        {
+          date: "Checkmoment Week 2",
+          question: "Welke bewijsstukken uit Fase 4 (K3s/RDS failover, JML <15m voor Leaver Daan, Zero Trust werkplek -X-> RDS) zijn het belangrijkst voor de eindbeoordeling?",
+          feedback: "Vul hier tijdens/na het gesprek de feedback van de docent in...",
+          action: "Vul hier de concrete aanpassing in die je op basis van deze feedback doorvoert (LU6)."
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn("Kon localStorage niet lezen:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const indicator = document.getElementById("save-status-plan");
+        if (indicator) {
+          const now = new Date();
+          const time = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+          indicator.textContent = "Opgeslagen in browser (" + time + ")";
+        }
+      } catch (e) {
+        console.warn("Kon localStorage niet opslaan:", e);
+      }
+      updateKPIs();
+    }
+
+    function resetAllData() {
+      if (confirm("Weet je zeker dat je alle eigen wijzigingen, vinkjes en feedback wilt terugzetten naar de standaardplanning?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        renderAll();
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function renderPlanTable() {
+      const tbody = document.getElementById("plan-table-body");
+      const phaseFilter = document.getElementById("phase-filter").value;
+      const statusFilter = document.getElementById("status-filter").value;
+      tbody.innerHTML = "";
+
+      state.planRows.forEach((row, index) => {
+        if (phaseFilter !== "ALL" && row.phase !== phaseFilter) return;
+        if (statusFilter !== "ALL" && row.status !== statusFilter) return;
+
+        const tr = document.createElement("tr");
+
+        const tasksHtml = row.tasks.map(t => `<li>${t}</li>`).join("");
+
+        tr.innerHTML = `
+          <td>
+            <span class="block-code">${row.id}</span>
+            <span class="block-period">${row.period}</span>
+          </td>
+          <td>${row.dependencies}</td>
+          <td>
+            <ul class="task-list">${tasksHtml}</ul>
+            <div class="editable-note" contenteditable="true" data-index="${index}" aria-label="Notitie voor ${row.id}">${escapeHtml(row.note || "")}</div>
+          </td>
+          <td>${row.deliverable}</td>
+          <td>
+            <select class="status-select status-${row.status}" data-index="${index}" aria-label="Status voor ${row.id}">
+              <option value="Afgerond" ${row.status === "Afgerond" ? "selected" : ""}>Afgerond</option>
+              <option value="Bezig" ${row.status === "Bezig" ? "selected" : ""}>Bezig</option>
+              <option value="Gepland" ${row.status === "Gepland" ? "selected" : ""}>Gepland</option>
+              <option value="Geblokkeerd" ${row.status === "Geblokkeerd" ? "selected" : ""}>Geblokkeerd</option>
+            </select>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.index);
+          const val = e.target.value;
+          state.planRows[idx].status = val;
+          e.target.className = "status-select status-" + val;
+          saveState();
+        });
+      });
+
+      tbody.querySelectorAll(".editable-note").forEach(div => {
+        div.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.index);
+          state.planRows[idx].note = e.target.innerText.trim();
+          saveState();
+        });
+      });
+    }
+
+    function renderKanban() {
+      const board = document.getElementById("kanban-board");
+      board.innerHTML = "";
+
+      state.kanbanColumns.forEach((col, colIdx) => {
+        const doneCount = col.cards.filter(c => c.done).length;
+        const colEl = document.createElement("div");
+        colEl.className = "kanban-col";
+
+        let cardsHtml = "";
+        col.cards.forEach((card, cardIdx) => {
+          cardsHtml += `
+            <div class="kanban-card ${card.done ? "checked" : ""}">
+              <div class="kanban-card-top">
+                <input type="checkbox" id="${card.id}" ${card.done ? "checked" : ""} onchange="toggleKanbanCard(${colIdx}, ${cardIdx})" />
+                <label class="kanban-card-title" for="${card.id}">${escapeHtml(card.title)}</label>
+              </div>
+              ${card.desc ? `<div class="kanban-card-desc">${escapeHtml(card.desc)}</div>` : ""}
+              ${card.tag ? `<span class="kanban-tag">${escapeHtml(card.tag)}</span>` : ""}
+            </div>
+          `;
+        });
+
+        colEl.innerHTML = `
+          <div class="kanban-col-header">
+            <span class="kanban-col-title">${escapeHtml(col.title)}</span>
+            <span class="kanban-count">${doneCount}/${col.cards.length}</span>
+          </div>
+          <div>${cardsHtml}</div>
+          <div class="add-task-row no-print">
+            <input type="text" class="add-task-input" id="input-${col.id}" placeholder="Nieuwe taak..." onkeydown="if(event.key==='Enter') addKanbanCard(${colIdx})" />
+            <button type="button" class="btn btn-small" onclick="addKanbanCard(${colIdx})">+</button>
+          </div>
+        `;
+
+        board.appendChild(colEl);
+      });
+    }
+
+    function toggleKanbanCard(colIdx, cardIdx) {
+      state.kanbanColumns[colIdx].cards[cardIdx].done = !state.kanbanColumns[colIdx].cards[cardIdx].done;
+      saveState();
+      renderKanban();
+    }
+
+    function addKanbanCard(colIdx) {
+      const col = state.kanbanColumns[colIdx];
+      const input = document.getElementById("input-" + col.id);
+      const title = input.value.trim();
+      if (!title) return;
+
+      col.cards.push({
+        id: "k-" + Date.now(),
+        title: title,
+        desc: "",
+        tag: "Eigen taak",
+        done: false
+      });
+      input.value = "";
+      saveState();
+      renderKanban();
+    }
+
+    function renderFeedbackTable() {
+      const tbody = document.getElementById("feedback-table-body");
+      tbody.innerHTML = "";
+
+      state.feedbackRows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="feedback-cell" contenteditable="true" data-idx="${idx}" data-field="date">${escapeHtml(row.date)}</td>
+          <td class="feedback-cell" contenteditable="true" data-idx="${idx}" data-field="question">${escapeHtml(row.question)}</td>
+          <td class="feedback-cell" contenteditable="true" data-idx="${idx}" data-field="feedback">${escapeHtml(row.feedback)}</td>
+          <td class="feedback-cell" contenteditable="true" data-idx="${idx}" data-field="action">${escapeHtml(row.action)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[contenteditable='true']").forEach(cell => {
+        cell.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          state.feedbackRows[idx][field] = e.target.innerText.trim();
+          saveState();
+        });
+      });
+    }
+
+    function addFeedbackRow() {
+      state.feedbackRows.push({
+        date: new Date().toLocaleDateString("nl-NL"),
+        question: "Nieuwe vraag aan docent...",
+        feedback: "Ontvangen feedback...",
+        action: "Doorgevoerde aanpassing in planning of ontwerp..."
+      });
+      saveState();
+      renderFeedbackTable();
+    }
+
+    function updateKPIs() {
+      let totalTasks = 0;
+      let doneTasks = 0;
+      state.kanbanColumns.forEach(col => {
+        col.cards.forEach(c => {
+          totalTasks++;
+          if (c.done) doneTasks++;
+        });
+      });
+
+      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      document.getElementById("kpi-percent").textContent = pct + "%";
+      document.getElementById("kpi-tasks-sub").textContent = `${doneTasks} van ${totalTasks} taken afgevinkt`;
+      document.getElementById("kpi-progress-fill").style.width = pct + "%";
+
+      document.getElementById("kanban-progress-text").textContent = `${doneTasks} / ${totalTasks} afgerond (${pct}%)`;
+      document.getElementById("kanban-progress-fill").style.width = pct + "%";
+
+      const totalBlocks = state.planRows.length;
+      const doneBlocks = state.planRows.filter(r => r.status === "Afgerond").length;
+      document.getElementById("kpi-blocks").textContent = `${doneBlocks} / ${totalBlocks}`;
+
+      const asBuiltTotal = state.planRows.filter(r => r.phase === "As-Built").length;
+      const asBuiltDone = state.planRows.filter(r => r.phase === "As-Built" && r.status === "Afgerond").length;
+      document.getElementById("kpi-asbuilt").textContent = `${asBuiltDone} / ${asBuiltTotal}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, "");
+    }
+
+    function renderAll() {
+      renderPlanTable();
+      renderKanban();
+      renderFeedbackTable();
+      updateKPIs();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
